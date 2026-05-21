@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentforge"
+version = "0.2.0"
+description = "Multi-Agent Code Intelligence Platform powered by Xiaomi MiMo and Hermes Agent"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "stitnappp", email = "syahrulazhar751@gmail.com" }]
+keywords = [
+    "ai-agents",
+    "code-review",
+    "static-analysis",
+    "mimo",
+    "hermes-agent",
+    "multi-agent",
+    "consensus",
+    "rag",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Code Generators",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "pyyaml>=6.0.1",
+    "rich>=13.7.0",
+    "click>=8.1.0",
+    "pydantic>=2.6.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "websockets>=12.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "pytest-asyncio>=0.23.0"]
+mcp = ["mcp>=0.9.0"]
+
+[project.scripts]
+agentforge = "src.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/stitnappp/mimo-agentforge"
+Repository = "https://github.com/stitnappp/mimo-agentforge"
+Issues = "https://github.com/stitnappp/mimo-agentforge/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

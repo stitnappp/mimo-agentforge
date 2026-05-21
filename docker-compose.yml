@@ -1,0 +1,60 @@
+version: "3.9"
+
+# AgentForge — three coordinated services that together drive sustained
+# token consumption against the MiMo API:
+#   1. dashboard  — FastAPI + WebSocket, real-time agent status
+#   2. watcher    — continuous repo watcher, focused agents on diffs
+#   3. mcp        — MCP server exposing every agent as an MCP tool
+
+services:
+  dashboard:
+    build: .
+    image: agentforge:latest
+    container_name: agentforge-dashboard
+    command: ["python", "-m", "src.dashboard.app"]
+    ports:
+      - "8765:8765"
+    environment:
+      MIMO_API_KEY: ${MIMO_API_KEY}
+      MIMO_BASE_URL: ${MIMO_BASE_URL:-https://api.xiaomimimo.com/v1}
+      MIMO_MODEL: ${MIMO_MODEL:-mimo-v2.5-pro}
+      HERMES_PROFILE: ${HERMES_PROFILE:-default}
+    volumes:
+      - ./reports:/app/reports
+      - ./benchmarks:/app/benchmarks
+    restart: unless-stopped
+
+  watcher:
+    image: agentforge:latest
+    depends_on: [dashboard]
+    container_name: agentforge-watcher
+    command:
+      - python
+      - -m
+      - src.watcher
+      - --repo
+      - /watch
+      - --interval
+      - "30"
+      - --agents
+      - code_review,security,refactor,performance
+    environment:
+      MIMO_API_KEY: ${MIMO_API_KEY}
+      MIMO_BASE_URL: ${MIMO_BASE_URL:-https://api.xiaomimimo.com/v1}
+      MIMO_MODEL: ${MIMO_MODEL:-mimo-v2.5-pro}
+    volumes:
+      - ${WATCH_REPO:-./}:/watch:ro
+      - ./reports:/app/reports
+    restart: unless-stopped
+
+  mcp:
+    image: agentforge:latest
+    container_name: agentforge-mcp
+    command: ["python", "-m", "src.mcp_server"]
+    environment:
+      MIMO_API_KEY: ${MIMO_API_KEY}
+      MIMO_BASE_URL: ${MIMO_BASE_URL:-https://api.xiaomimimo.com/v1}
+      MIMO_MODEL: ${MIMO_MODEL:-mimo-v2.5-pro}
+    stdin_open: true
+    tty: true
+    restart: unless-stopped

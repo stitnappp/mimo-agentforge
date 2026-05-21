@@ -117,49 +117,40 @@ math, scaling projections, and tunable knobs.
 - Python 3.10+
 - A MiMo API key from [platform.xiaomimimo.com](https://platform.xiaomimimo.com)
 - Hermes Agent (optional but recommended): [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com)
+- Docker + docker compose (optional, for the all-in-one deployment)
 
 ### Install
 
 ```bash
 git clone https://github.com/stitnappp/mimo-agentforge.git
 cd mimo-agentforge
-pip install -r requirements.txt
+pip install -e .          # installs the `agentforge` CLI
 cp config/example.env .env
 # Edit .env: MIMO_API_KEY, MIMO_BASE_URL, MIMO_MODEL
 ```
 
-### Run a single analysis
+### Unified CLI
+
+The `agentforge` command is a single entry point for every workflow.
 
 ```bash
-# Analyze any local repo with all 12 agents
-python -m src.orchestrator --repo /path/to/your/repo
-
-# Run a subset
-python -m src.orchestrator --repo /path/to/repo --agents security,performance,refactor
-
-# Skip the consensus debate for faster runs (~45% fewer tokens)
-python -m src.orchestrator --repo /path/to/repo --no-consensus
+agentforge analyze   --repo /path/to/repo                         # full 12-agent run
+agentforge analyze   --repo . --agents security,performance --no-consensus
+agentforge watch     --repo . --interval 30                       # continuous watcher
+agentforge dashboard --port 8765                                  # FastAPI + WebSocket UI
+agentforge mcp                                                    # stdio MCP server
+agentforge bench     --repo . --runs 3                            # token benchmark
+agentforge health                                                 # config probe
 ```
 
-### Run the continuous watcher
+### docker compose (dashboard + watcher + MCP, all at once)
 
 ```bash
-python -m src.watcher --repo /path/to/repo --interval 30 --agents code_review,security,refactor
+docker compose up -d
+# dashboard:  http://localhost:8765
+# watcher:    polls $WATCH_REPO and runs focused agents on diffs
+# mcp:        stdio MCP server (attach via your MCP client)
 ```
-
-The watcher polls for changes, runs focused agents on diffs, and
-optionally fires webhooks. This is the "always-on" mode that drives
-sustained token consumption in real teams.
-
-### Start the dashboard
-
-```bash
-python -m src.dashboard.app
-# → http://localhost:8765
-```
-
-Live agent status, token meter (per agent + total), findings heatmap,
-and report download.
 
 ### Run via Hermes Agent
 
@@ -186,8 +177,41 @@ Total burn: 2.14M tokens, 187 seconds wall clock.
 ## CI/CD
 
 GitHub Actions workflow ([`.github/workflows/agentforge.yml`](.github/workflows/agentforge.yml))
-runs AgentForge on every push and PR. Findings are posted as PR
-comments with severity-prioritized actionable patches.
+runs three jobs: tests on Python 3.10/3.11/3.12, the full AgentForge
+pipeline on every push and PR (with a daily 06:00 UTC cron), and a
+Docker build smoke test. Findings are posted as PR review comments via
+`scripts/post_pr_review.py`. JSON reports are uploaded as artifacts
+with 30-day retention.
+
+## MCP server
+
+AgentForge exposes itself as a Model Context Protocol server.
+
+```bash
+agentforge mcp          # or: python -m src.mcp_server
+```
+
+Every agent and the orchestrator are registered as MCP tools — Hermes
+Agent, Claude Desktop, Cursor, and Continue can drive AgentForge
+directly. This is the multiplier: every external agent that asks for
+code intelligence ends up burning the full 12-agent pipeline.
+
+| Tool | What it does |
+|------|--------------|
+| `agentforge.analyze` | Full 12-agent pipeline + consensus on a repo |
+| `agentforge.<agent>` | Single-agent runs (12 of these) |
+| `agentforge.health`  | Probe MiMo API + model + agent registry |
+
+## Integrations
+
+- **GitHub PR comments** — `src/integrations/github_pr.py` posts
+  severity-grouped summaries or per-line review comments on your PRs.
+- **Slack** — `src/integrations/slack.py` posts Block Kit summaries to
+  any incoming webhook.
+- **Signed webhooks** — `src/integrations/webhook.py` provides
+  HMAC-SHA256 signing + replay protection for arbitrary receivers.
+  This mitigates the consensus-flagged Critical finding in
+  `watcher.py:152` (unsigned webhook delivery).
 
 ## Configuration
 
