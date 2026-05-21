@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentForge Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0a1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px 30px;
+            border-bottom: 2px solid #0f3460;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .powered-by {
+            font-size: 12px;
+            color: #666;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #0f3460;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 0 30px 30px;
+        }
+        .agent-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #0f3460;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .agent-card h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .agent-card .status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.idle { background: #333; color: #888; }
+        .status.running { background: #1a3a1a; color: #00ff88; animation: pulse 1.5s infinite; }
+        .status.completed { background: #0a2a0a; color: #00ff88; }
+        .status.failed { background: #3a0a0a; color: #ff4444; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .findings-bar {
+            height: 8px;
+            background: #1a1a2e;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+            display: flex;
+        }
+        .findings-bar .segment {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        .segment.critical { background: #ff0000; }
+        .segment.high { background: #ff6600; }
+        .segment.medium { background: #ffaa00; }
+        .segment.low { background: #00aaff; }
+        .segment.info { background: #666; }
+        .section-title {
+            padding: 20px 30px 10px;
+            font-size: 18px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .token-counter {
+            font-size: 14px;
+            color: #00d4ff;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>🚀 AgentForge Dashboard</h1>
+            <div class="powered-by">Powered by Xiaomi MiMo V2.5 via Hermes Agent</div>
+        </div>
+        <div class="token-counter">
+            Tokens: <span id="totalTokens">0</span>
+        </div>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value" id="totalAnalyses">0</div>
+            <div class="label">Total Analyses</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="totalFindings">0</div>
+            <div class="label">Total Findings</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="healthScore">--</div>
+            <div class="label">Health Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="avgTokens">0</div>
+            <div class="label">Avg Tokens/Analysis</div>
+        </div>
+    </div>
+    
+    <div class="section-title">🤖 Agent Status</div>
+    <div class="agents-grid" id="agentsGrid">
+        <!-- Agents will be populated by JavaScript -->
+    </div>
+    
+    <script>
+        // Agent data
+        const agents = [
+            { name: "Code Review", icon: "🔍", desc: "Code quality, patterns, anti-patterns" },
+            { name: "Security Audit", icon: "🔒", desc: "Vulnerabilities, OWASP, secrets" },
+            { name: "Test Generation", icon: "🧪", desc: "Unit tests, edge cases, mocks" },
+            { name: "Performance", icon: "⚡", desc: "Bottlenecks, complexity, optimization" },
+            { name: "Architecture", icon: "🏗️", desc: "Design patterns, coupling, modularity" },
+            { name: "Documentation", icon: "📝", desc: "README, API docs, inline comments" },
+            { name: "Dependencies", icon: "📦", desc: "Licenses, vulnerabilities, outdated" },
+        ];
+        
+        // Render agent cards
+        function renderAgents() {
+            const grid = document.getElementById("agentsGrid");
+            grid.innerHTML = agents.map(agent => `
+                <div class="agent-card">
+                    <h3>${agent.icon} ${agent.name}</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">${agent.desc}</p>
+                    <span class="status idle">IDLE</span>
+                    <div class="findings-bar">
+                        <div class="segment critical" style="width: 0%"></div>
+                        <div class="segment high" style="width: 0%"></div>
+                        <div class="segment medium" style="width: 0%"></div>
+                        <div class="segment low" style="width: 0%"></div>
+                        <div class="segment info" style="width: 0%"></div>
+                    </div>
+                </div>
+            `).join("");
+        }
+        
+        // WebSocket connection for real-time updates
+        const ws = new WebSocket(`ws://${window.location.host}/ws`);
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            updateDashboard(data);
+        };
+        
+        function updateDashboard(data) {
+            if (data.total_tokens) {
+                document.getElementById("totalTokens").textContent = 
+                    data.total_tokens.toLocaleString();
+            }
+        }
+        
+        // Fetch initial stats
+        async function fetchStats() {
+            try {
+                const response = await fetch("/api/stats");
+                const stats = await response.json();
+                document.getElementById("totalAnalyses").textContent = stats.total_analyses;
+                document.getElementById("totalFindings").textContent = stats.total_findings;
+                document.getElementById("totalTokens").textContent = stats.total_tokens.toLocaleString();
+                document.getElementById("avgTokens").textContent = stats.avg_tokens_per_analysis.toLocaleString();
+            } catch (e) {
+                console.log("Dashboard not connected to API");
+            }
+        }
+        
+        renderAgents();
+        fetchStats();
+        setInterval(fetchStats, 5000);
+    </script>
+</body>
+</html>

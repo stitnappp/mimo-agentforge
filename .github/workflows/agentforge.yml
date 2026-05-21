@@ -1,0 +1,60 @@
+name: AgentForge Analysis
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 1'  # Weekly on Monday
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run AgentForge Analysis
+        env:
+          MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
+          MIMO_BASE_URL: ${{ secrets.MIMO_BASE_URL }}
+        run: |
+          python -m src.orchestrator --repo . --agents all --output ./reports
+      
+      - name: Upload Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentforge-report
+          path: ./reports/
+      
+      - name: Comment PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reports = fs.readdirSync('./reports').filter(f => f.endsWith('.json'));
+            if (reports.length > 0) {
+              const report = JSON.parse(fs.readFileSync(`./reports/${reports[0]}`));
+              const summary = report.summary || {};
+              const body = `## 🤖 AgentForge Analysis\n\n` +
+                `- **Health Score:** ${summary.health_score || '--'}/100\n` +
+                `- **Total Findings:** ${summary.total_findings || 0}\n` +
+                `- **Tokens Used:** ${report.total_tokens?.toLocaleString() || 0}\n`;
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: body
+              });
+            }

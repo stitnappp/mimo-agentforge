@@ -1,0 +1,106 @@
+# AgentForge Agent Configuration
+# Each agent can be independently configured for model, tokens, temperature
+
+global:
+  model: mimo-v2.5-pro
+  max_concurrent: 7
+  token_budget_per_run: 10000000  # 10M tokens per full analysis
+  retry_on_failure: true
+  max_retries: 3
+
+agents:
+  code_review:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    depth: comprehensive  # quick | standard | comprehensive
+    focus_areas:
+      - code_quality
+      - anti_patterns
+      - naming_conventions
+      - complexity
+      - maintainability
+    prompt_template: code_review_v2
+
+  doc_gen:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.4
+    depth: comprehensive
+    output_formats:
+      - markdown
+      - rst
+    sections:
+      - overview
+      - architecture
+      - api_reference
+      - setup_guide
+      - contributing
+
+  test_gen:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    frameworks:
+      - pytest
+      - unittest
+    coverage_targets:
+      - unit_tests
+      - edge_cases
+      - error_handling
+      - integration_points
+    mock_external: true
+
+  security:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.2  # Lower temp for more precise security analysis
+    severity_threshold: medium
+    checks:
+      - owasp_top10
+      - dependency_vulnerabilities
+      - secrets_detection
+      - injection_risks
+      - authentication_flaws
+      - data_exposure
+
+  performance:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    analysis_types:
+      - time_complexity
+      - space_complexity
+      - database_queries
+      - caching_opportunities
+      - async_optimization
+      - memory_leaks
+
+  architecture:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.4
+    evaluations:
+      - design_patterns
+      - coupling_analysis
+      - modularity
+      - scalability
+      - separation_of_concerns
+
+  dependencies:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 4096
+    temperature: 0.2
+    checks:
+      - license_compliance
+      - outdated_packages
+      - vulnerability_database
+      - unused_dependencies
+      - version_conflicts
