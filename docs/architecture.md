@@ -15,6 +15,69 @@ AgentForge is a hierarchical multi-agent system built around four primitives:
 
 ![Architecture](architecture.svg)
 
+```mermaid
+flowchart TB
+    subgraph Input["📥 Input Layer"]
+        REPO[Git Repository<br/>Python · TS · Go · Rust]
+        DIFF[Commit Diff<br/>file changes]
+    end
+
+    subgraph Core["⚙️ Core Engine"]
+        ORCH[Orchestrator<br/>asyncio.gather · token budget]
+        KB[(Knowledge Base<br/>TF-IDF · 80-line chunks<br/>top-k=8 retrieval)]
+    end
+
+    subgraph Agents["🤖 12 Specialized Agents · parallel · 3-pass each"]
+        direction LR
+        A1[CodeReview<br/>~218K tok]
+        A2[Security<br/>~187K tok]
+        A3[TestGen<br/>~196K tok]
+        A4[Performance<br/>~162K tok]
+        A5[Architecture<br/>~134K tok]
+        A6[DocGen<br/>~178K tok]
+        A7[Refactor<br/>~211K tok]
+        A8[Migration<br/>~143K tok]
+        A9[ApiDesign<br/>~159K tok]
+        A10[Database<br/>~173K tok]
+        A11[i18n+a11y<br/>~124K tok]
+        A12[Dependencies<br/>~98K tok]
+    end
+
+    subgraph Consensus["🧠 Consensus Engine · 4-Round Debate"]
+        R1[Round 1<br/>Initial proposals<br/>1.18M tokens]
+        R2[Round 2<br/>Peer critique<br/>412K tokens]
+        R3[Round 3<br/>Agent revision<br/>387K tokens]
+        R4[Round 4<br/>Arbiter synthesis<br/>157K tokens]
+        R1 --> R2 --> R3 --> R4
+    end
+
+    subgraph Output["📤 Output Layer"]
+        REPORT[JSON / Markdown / PDF Report<br/>severity · confidence · evidence]
+        DASH[FastAPI + WS Dashboard<br/>real-time progress]
+        WATCH[Watcher Daemon<br/>continuous re-analysis]
+    end
+
+    REPO --> KB
+    DIFF --> ORCH
+    ORCH --> A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12
+    KB -.RAG context.-> Agents
+    Agents --> R1
+    R4 --> REPORT
+    R4 --> DASH
+    WATCH -.triggers.-> ORCH
+
+    classDef input fill:#1e3a5f,stroke:#3b82f6,color:#fff
+    classDef core fill:#581c87,stroke:#a855f7,color:#fff
+    classDef agent fill:#0f172a,stroke:#475569,color:#cbd5e1
+    classDef consensus fill:#7c2d12,stroke:#fb923c,color:#fff
+    classDef output fill:#14532d,stroke:#22c55e,color:#fff
+    class REPO,DIFF input
+    class ORCH,KB core
+    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12 agent
+    class R1,R2,R3,R4 consensus
+    class REPORT,DASH,WATCH output
+```
+
 ## Why Multi-Agent (vs One Big Prompt)?
 
 A single 200K-context call can technically read a whole codebase, but:
