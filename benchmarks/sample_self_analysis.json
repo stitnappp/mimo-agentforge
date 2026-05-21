@@ -1,0 +1,108 @@
+{
+  "metadata": {
+    "repo": "AgentForge self-analysis",
+    "files": 27,
+    "loc_python": 2680,
+    "duration_seconds": 187.4,
+    "timestamp": "2026-05-19T14:23:01Z",
+    "agentforge_version": "0.4.0",
+    "model": "mimo-v2.5-pro"
+  },
+  "summary": {
+    "total_findings": 64,
+    "severity_distribution": {
+      "critical": 2,
+      "high": 11,
+      "medium": 27,
+      "low": 16,
+      "info": 8
+    },
+    "agents_run": 12,
+    "consensus_rounds": 4,
+    "health_score": 71
+  },
+  "token_consumption": {
+    "round_1_initial_analysis": 1184321,
+    "round_2_peer_critique": 412108,
+    "round_3_revision": 387245,
+    "round_4_arbiter": 156802,
+    "total": 2140476,
+    "rag_retrieval_overhead": 87412,
+    "estimated_cost_usd": 9.81
+  },
+  "per_agent": {
+    "code_review": {"tokens": 218904, "findings": 14, "duration_s": 41.2},
+    "security": {"tokens": 187324, "findings": 7, "duration_s": 38.9, "critical_findings": 2},
+    "test_gen": {"tokens": 196512, "findings": 0, "duration_s": 44.1, "tests_proposed": 38},
+    "performance": {"tokens": 162008, "findings": 9, "duration_s": 29.7},
+    "architecture": {"tokens": 134221, "findings": 5, "duration_s": 22.4},
+    "doc_gen": {"tokens": 178342, "findings": 3, "duration_s": 32.6, "docs_generated_words": 4218},
+    "refactor": {"tokens": 211087, "findings": 11, "duration_s": 39.8, "estimated_debt_hours": 47.5},
+    "migration": {"tokens": 142903, "findings": 4, "duration_s": 24.9, "phases_planned": 4},
+    "api_design": {"tokens": 158640, "findings": 6, "duration_s": 27.3, "endpoints_audited": 0},
+    "database": {"tokens": 173218, "findings": 3, "duration_s": 31.8, "queries_audited": 0},
+    "i18n": {"tokens": 124012, "findings": 2, "duration_s": 21.5, "wcag_violations": 1},
+    "dependencies": {"tokens": 98245, "findings": 0, "duration_s": 15.2, "deps_audited": 12}
+  },
+  "top_findings": [
+    {
+      "agent": "security",
+      "severity": "critical",
+      "title": "Unverified webhook payload accepted in watcher.py",
+      "file_path": "src/watcher.py",
+      "line_number": 152,
+      "description": "Webhook delivery does not validate response or sign payload. A malicious receiver could log sensitive analysis output. Mitigation: add HMAC signing with shared secret.",
+      "consensus_confidence": 0.94
+    },
+    {
+      "agent": "security",
+      "severity": "critical",
+      "title": "API key potentially logged in retry path",
+      "file_path": "src/core/llm_client.py",
+      "line_number": 130,
+      "description": "Rate-limit log message could include estimated_tokens that on edge cases reaches header inspection. Recommendation: ensure no auth header value flows into Console output.",
+      "consensus_confidence": 0.81
+    },
+    {
+      "agent": "refactor",
+      "severity": "high",
+      "title": "Duplicated _parse_findings across 5 agents",
+      "file_path": "src/agents/*.py",
+      "description": "Identical JSON-parsing helper duplicated. Extract to base.py for single source of truth. Estimated debt: 1.5h.",
+      "consensus_confidence": 0.97
+    },
+    {
+      "agent": "performance",
+      "severity": "high",
+      "title": "Sequential await inside refactor.py deepdive loop",
+      "file_path": "src/agents/refactor.py",
+      "line_number": 70,
+      "description": "Per-hotspot deep-dive runs sequentially; could be parallelized with asyncio.gather, cutting wall-clock by ~40%.",
+      "consensus_confidence": 0.92
+    },
+    {
+      "agent": "database",
+      "severity": "high",
+      "title": "TfIdfIndex builds dense vector per query",
+      "file_path": "src/core/knowledge_base.py",
+      "description": "_vec is recomputed per chunk per query. Cache document vectors at ingestion time for ~5x retrieval speedup.",
+      "consensus_confidence": 0.89
+    }
+  ],
+  "consensus_disagreements": [
+    {
+      "topic": "Severity of TfIdfIndex inefficiency",
+      "performance_agent": "high (request-path latency)",
+      "code_review_agent": "medium (only matters at scale)",
+      "arbiter_decision": "medium-high; mark as scale-dependent"
+    }
+  ],
+  "projected_consumption": {
+    "small_repo_per_run": 540000,
+    "medium_repo_per_run": 1900000,
+    "large_repo_per_run": 4200000,
+    "enterprise_repo_per_run": 9800000,
+    "monthly_estimate_for_team_of_10": 287000000,
+    "with_continuous_watcher_monthly": 421000000
+  }
+}

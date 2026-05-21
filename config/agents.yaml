@@ -104,3 +104,87 @@ agents:
       - vulnerability_database
       - unused_dependencies
       - version_conflicts
+
+  refactor:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    detection:
+      - cyclomatic_complexity
+      - dead_code
+      - duplication
+      - god_object
+      - callback_pyramid
+    debt_threshold_hours: 4
+
+  migration:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    target_stacks:
+      - python_3.12
+      - node_20
+      - fastapi_latest
+      - vue_3
+    risk_tolerance: balanced  # conservative | balanced | aggressive
+
+  api_design:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    checks:
+      - rest_conventions
+      - graphql_n_plus_one
+      - openapi_drift
+      - breaking_changes
+      - error_envelope_consistency
+
+  database:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    checks:
+      - n_plus_one
+      - missing_indexes
+      - unsafe_migrations
+      - connection_pool
+      - transaction_scope
+
+  i18n:
+    enabled: true
+    model: mimo-v2.5-pro
+    max_tokens: 8192
+    temperature: 0.3
+    standards:
+      - wcag_2.2_aa
+      - cldr_pluralization
+      - rtl_safe
+      - icu_messageformat
+
+consensus:
+  enabled: true
+  max_rounds: 4
+  debate_pairs:
+    - [security, performance]
+    - [code_review, refactor]
+    - [architecture, api_design]
+    - [database, performance]
+    - [i18n, code_review]
+
+knowledge_base:
+  enabled: true
+  chunk_lines: 80
+  chunk_overlap: 10
+  retrieval_k: 8
+
+watcher:
+  enabled: false
+  poll_interval_seconds: 30
+  agents_on_change:
+    - code_review
+    - security
+    - refactor

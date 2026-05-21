@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="orchGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="agentGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="consensusGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="kbGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="600" y="55" text-anchor="middle" font-size="32" fill="#f8fafc" font-weight="700">AgentForge</text>
+  <text x="600" y="85" text-anchor="middle" font-size="16" fill="#94a3b8">Multi-Agent Code Intelligence Platform · powered by Xiaomi MiMo V2.5 · via Hermes Agent</text>
+
+  <!-- INPUT layer -->
+  <g>
+    <rect x="60" y="120" width="260" height="80" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="190" y="150" text-anchor="middle" font-size="14" fill="#cbd5e1" font-weight="600">📥 Codebase Input</text>
+    <text x="190" y="172" text-anchor="middle" font-size="12" fill="#94a3b8">git repo · file tree · diff context</text>
+    <text x="190" y="190" text-anchor="middle" font-size="11" fill="#64748b">Python · TS · Go · Rust · Java · etc.</text>
+  </g>
+
+  <!-- KNOWLEDGE BASE -->
+  <g>
+    <rect x="380" y="120" width="260" height="80" rx="12" fill="url(#kbGrad)" filter="url(#glow)"/>
+    <text x="510" y="150" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">🧠 Knowledge Base (RAG)</text>
+    <text x="510" y="172" text-anchor="middle" font-size="12" fill="#dcfce7">TF-IDF chunked retrieval</text>
+    <text x="510" y="190" text-anchor="middle" font-size="11" fill="#dcfce7">80-line chunks · 10 overlap · top-k=8</text>
+  </g>
+
+  <!-- ORCHESTRATOR -->
+  <g>
+    <rect x="700" y="120" width="440" height="80" rx="12" fill="url(#orchGrad)" filter="url(#glow)"/>
+    <text x="920" y="150" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">🎯 Orchestrator</text>
+    <text x="920" y="172" text-anchor="middle" font-size="12" fill="#e0e7ff">async dispatch · parallel agents · token budgeting</text>
+    <text x="920" y="190" text-anchor="middle" font-size="11" fill="#e0e7ff">asyncio.gather · rate limiter · retry-with-backoff</text>
+  </g>
+
+  <!-- 12 AGENTS GRID -->
+  <g font-size="12" fill="#e2e8f0">
+    <!-- Row 1 -->
+    <rect x="60" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="145" y="265" text-anchor="middle" font-weight="700">🔍 Code Review</text>
+    <text x="145" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~218K tokens/run</text>
+    <text x="145" y="302" text-anchor="middle" font-size="10" fill="#64748b">long-chain reasoning</text>
+
+    <rect x="245" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="330" y="265" text-anchor="middle" font-weight="700">🔒 Security Audit</text>
+    <text x="330" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~187K tokens/run</text>
+    <text x="330" y="302" text-anchor="middle" font-size="10" fill="#64748b">OWASP · secrets · CVE</text>
+
+    <rect x="430" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="515" y="265" text-anchor="middle" font-weight="700">🧪 Test Generation</text>
+    <text x="515" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~196K tokens/run</text>
+    <text x="515" y="302" text-anchor="middle" font-size="10" fill="#64748b">pytest · jest · edge cases</text>
+
+    <rect x="615" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="700" y="265" text-anchor="middle" font-weight="700">⚡ Performance</text>
+    <text x="700" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~162K tokens/run</text>
+    <text x="700" y="302" text-anchor="middle" font-size="10" fill="#64748b">complexity · cache · async</text>
+
+    <rect x="800" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="885" y="265" text-anchor="middle" font-weight="700">🏛 Architecture</text>
+    <text x="885" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~134K tokens/run</text>
+    <text x="885" y="302" text-anchor="middle" font-size="10" fill="#64748b">coupling · modularity</text>
+
+    <rect x="985" y="240" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="1070" y="265" text-anchor="middle" font-weight="700">📝 Doc Generation</text>
+    <text x="1070" y="285" text-anchor="middle" font-size="11" fill="#94a3b8">~178K tokens/run</text>
+    <text x="1070" y="302" text-anchor="middle" font-size="10" fill="#64748b">README · API · inline</text>
+
+    <!-- Row 2 -->
+    <rect x="60" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="145" y="360" text-anchor="middle" font-weight="700">♻ Refactor</text>
+    <text x="145" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~211K tokens/run</text>
+    <text x="145" y="397" text-anchor="middle" font-size="10" fill="#64748b">debt-hours · before/after</text>
+
+    <rect x="245" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="330" y="360" text-anchor="middle" font-weight="700">🚀 Migration</text>
+    <text x="330" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~143K tokens/run</text>
+    <text x="330" y="397" text-anchor="middle" font-size="10" fill="#64748b">phased plan · rollback</text>
+
+    <rect x="430" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="515" y="360" text-anchor="middle" font-weight="700">🔌 API Design</text>
+    <text x="515" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~159K tokens/run</text>
+    <text x="515" y="397" text-anchor="middle" font-size="10" fill="#64748b">REST · GraphQL · OpenAPI</text>
+
+    <rect x="615" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="700" y="360" text-anchor="middle" font-weight="700">🗄 Database</text>
+    <text x="700" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~173K tokens/run</text>
+    <text x="700" y="397" text-anchor="middle" font-size="10" fill="#64748b">N+1 · indexes · migrations</text>
+
+    <rect x="800" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="885" y="360" text-anchor="middle" font-weight="700">🌐 i18n + a11y</text>
+    <text x="885" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~124K tokens/run</text>
+    <text x="885" y="397" text-anchor="middle" font-size="10" fill="#64748b">WCAG 2.2 · CLDR · RTL</text>
+
+    <rect x="985" y="335" width="170" height="78" rx="10" fill="url(#agentGrad)" stroke="#475569"/>
+    <text x="1070" y="360" text-anchor="middle" font-weight="700">📦 Dependencies</text>
+    <text x="1070" y="380" text-anchor="middle" font-size="11" fill="#94a3b8">~98K tokens/run</text>
+    <text x="1070" y="397" text-anchor="middle" font-size="10" fill="#64748b">CVE · license · drift</text>
+  </g>
+
+  <!-- CONSENSUS DEBATE -->
+  <g>
+    <rect x="60" y="450" width="1080" height="120" rx="14" fill="url(#consensusGrad)" opacity="0.92" filter="url(#glow)"/>
+    <text x="600" y="485" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">⚖ Consensus Engine — Multi-Round Agent Debate</text>
+    <text x="600" y="512" text-anchor="middle" font-size="13" fill="#fff7ed">Round 1: parallel proposals  →  Round 2: peer critique  →  Round 3: revision  →  Round 4: arbiter synthesis</text>
+    <text x="600" y="538" text-anchor="middle" font-size="12" fill="#fff7ed">Debate pairs: security↔performance · code_review↔refactor · architecture↔api_design · database↔performance · i18n↔code_review</text>
+    <text x="600" y="558" text-anchor="middle" font-size="11" fill="#fef3c7">+ ~50% token consumption · drastically higher confidence calibration · cross-agent correlation</text>
+  </g>
+
+  <!-- OUTPUT -->
+  <g>
+    <rect x="60" y="610" width="340" height="100" rx="12" fill="#1e293b" stroke="#475569"/>
+    <text x="230" y="640" text-anchor="middle" font-size="14" fill="#f1f5f9" font-weight="700">📊 Reports</text>
+    <text x="230" y="662" text-anchor="middle" font-size="12" fill="#94a3b8">JSON · Markdown · PDF</text>
+    <text x="230" y="682" text-anchor="middle" font-size="11" fill="#64748b">findings · severity · recommendations</text>
+    <text x="230" y="700" text-anchor="middle" font-size="11" fill="#64748b">consensus_disagreements · debt-hours</text>
+
+    <rect x="430" y="610" width="340" height="100" rx="12" fill="#1e293b" stroke="#475569"/>
+    <text x="600" y="640" text-anchor="middle" font-size="14" fill="#f1f5f9" font-weight="700">🖥 Real-time Dashboard</text>
+    <text x="600" y="662" text-anchor="middle" font-size="12" fill="#94a3b8">FastAPI + WebSocket</text>
+    <text x="600" y="682" text-anchor="middle" font-size="11" fill="#64748b">agent status · token meter</text>
+    <text x="600" y="700" text-anchor="middle" font-size="11" fill="#64748b">findings heatmap · trends</text>
+
+    <rect x="800" y="610" width="340" height="100" rx="12" fill="#1e293b" stroke="#475569"/>
+    <text x="970" y="640" text-anchor="middle" font-size="14" fill="#f1f5f9" font-weight="700">👁 Watcher Daemon</text>
+    <text x="970" y="662" text-anchor="middle" font-size="12" fill="#94a3b8">continuous incremental</text>
+    <text x="970" y="682" text-anchor="middle" font-size="11" fill="#64748b">file diff → focused agent run</text>
+    <text x="970" y="700" text-anchor="middle" font-size="11" fill="#64748b">webhook on events</text>
+  </g>
+
+  <!-- TOKEN ESTIMATES -->
+  <g>
+    <rect x="60" y="745" width="1080" height="115" rx="12" fill="#0f172a" stroke="#1e40af" stroke-width="1.5"/>
+    <text x="600" y="775" text-anchor="middle" font-size="15" fill="#bfdbfe" font-weight="700">💰 Token Consumption Estimates</text>
+
+    <text x="200" y="805" text-anchor="middle" font-size="12" fill="#cbd5e1">Small (&lt;50 files)</text>
+    <text x="200" y="825" text-anchor="middle" font-size="14" fill="#fde68a" font-weight="700">~540K / run</text>
+    <text x="200" y="845" text-anchor="middle" font-size="11" fill="#94a3b8">~65M / month CI</text>
+
+    <text x="400" y="805" text-anchor="middle" font-size="12" fill="#cbd5e1">Medium (50-200)</text>
+    <text x="400" y="825" text-anchor="middle" font-size="14" fill="#fde68a" font-weight="700">~1.9M / run</text>
+    <text x="400" y="845" text-anchor="middle" font-size="11" fill="#94a3b8">~228M / month CI</text>
+
+    <text x="600" y="805" text-anchor="middle" font-size="12" fill="#cbd5e1">Large (200-1K)</text>
+    <text x="600" y="825" text-anchor="middle" font-size="14" fill="#fde68a" font-weight="700">~4.2M / run</text>
+    <text x="600" y="845" text-anchor="middle" font-size="11" fill="#94a3b8">~504M / month CI</text>
+
+    <text x="800" y="805" text-anchor="middle" font-size="12" fill="#cbd5e1">Enterprise (1K+)</text>
+    <text x="800" y="825" text-anchor="middle" font-size="14" fill="#fde68a" font-weight="700">~9.8M / run</text>
+    <text x="800" y="845" text-anchor="middle" font-size="11" fill="#94a3b8">~1.18B / month CI</text>
+
+    <text x="1010" y="805" text-anchor="middle" font-size="12" fill="#cbd5e1">+ Watcher (10 dev)</text>
+    <text x="1010" y="825" text-anchor="middle" font-size="14" fill="#86efac" font-weight="700">~421M / month</text>
+    <text x="1010" y="845" text-anchor="middle" font-size="11" fill="#94a3b8">sustained burn</text>
+  </g>
+
+  <!-- Connection lines (subtle) -->
+  <g stroke="#475569" stroke-width="1.5" fill="none" stroke-dasharray="4 3" opacity="0.55" marker-end="url(#arrow)">
+    <line x1="320" y1="160" x2="380" y2="160"/>
+    <line x1="640" y1="160" x2="700" y2="160"/>
+    <line x1="920" y1="200" x2="920" y2="240"/>
+    <line x1="600" y1="413" x2="600" y2="450"/>
+    <line x1="600" y1="570" x2="600" y2="610"/>
+  </g>
+</svg>

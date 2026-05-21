@@ -26,21 +26,24 @@ from rich.text import Text
 from .core.llm_client import MiMoClient
 from .core.analyzer import CodebaseAnalyzer
 from .core.reporter import ReportGenerator
+from .core.knowledge_base import KnowledgeBase
+from .consensus import ConsensusEngine
 from .agents.code_review import CodeReviewAgent
 from .agents.security import SecurityAgent
 from .agents.test_gen import TestGenAgent
 from .agents.performance import PerformanceAgent
 from .agents.architecture import ArchitectureAgent
 from .agents.doc_gen import DocGenAgent
+from .agents.refactor import RefactorAgent
+from .agents.migration import MigrationAgent
+from .agents.api_design import ApiDesignAgent
+from .agents.database import DatabaseAgent
+from .agents.i18n import I18nAgent
 
 console = Console()
 
-# Try to import optional dependency agent
-try:
-    from .agents.dependencies import DependencyAgent
-    HAS_DEP_AGENT = True
-except ImportError:
-    HAS_DEP_AGENT = False
+from .agents.dependencies import DependencyAgent
+HAS_DEP_AGENT = True
 
 
 @dataclass
@@ -95,16 +98,25 @@ class Orchestrator:
             "performance": PerformanceAgent,
             "architecture": ArchitectureAgent,
             "doc_gen": DocGenAgent,
+            "refactor": RefactorAgent,
+            "migration": MigrationAgent,
+            "api_design": ApiDesignAgent,
+            "database": DatabaseAgent,
+            "i18n": I18nAgent,
         }
-        
+
         if HAS_DEP_AGENT:
-            agent_classes["dependencies"] = DependencyAgent
-        
+            agent_classes["dependencies"] = DependencyAgent  # type: ignore[name-defined]
+
         for name, cls in agent_classes.items():
             agent_config = self.config.get("agents", {}).get(name, {})
             if agent_config.get("enabled", True):
                 self.agents[name] = cls(agent_config, self.llm)
                 console.print(f"  [green]✓[/green] {name} agent initialized")
+
+        # Optional consensus + KB layers
+        self.kb = KnowledgeBase()
+        self.consensus = ConsensusEngine(self.llm)
     
     async def analyze(
         self,
